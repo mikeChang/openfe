@@ -376,14 +376,14 @@ class OpenMMEngineSettings(SettingsBaseModel):
     """
     OpenMM compute platform to perform MD integration with. If ``None``, will
     choose fastest available platform.
-    Allowed platforms are; ``cuda``, ``opencl``, ``cpu``.
+    Allowed platforms are ``cuda``, ``hip``, ``opencl``, and ``cpu``.
     Default ``cuda``.
 
     """
     gpu_device_index: Optional[list[int]] = None
     """
     List of integer indices for the GPU device to select when
-    ``compute_platform`` is either set to ``CUDA`` or ``OpenCL``.
+    ``compute_platform`` is set to ``CUDA``, ``HIP``, or ``OpenCL``.
 
     If ``None``, the default OpenMM GPU selection behaviour is used.
 
@@ -395,7 +395,7 @@ class OpenMMEngineSettings(SettingsBaseModel):
 
     @field_validator("compute_platform")
     def supported_sampler(cls, v):
-        supported = ["cpu", "opencl", "cuda"]
+        supported = ["cpu", "opencl", "cuda", "hip"]
         if v is not None and v.lower() not in supported:
             errmsg = f"Only the following OpenMM compute backends are supported: {supported}"
             raise ValueError(errmsg)

@@ -16,7 +16,7 @@ def get_openmm_platform(
 ):
     """
     Return OpenMM's platform object based on given name. Setting to mixed
-    precision if using CUDA or OpenCL.
+    precision if using CUDA, HIP or OpenCL.
 
     Parameters
     ----------
@@ -52,6 +52,7 @@ def get_openmm_platform(
                 "cpu": "CPU",
                 "opencl": "OpenCL",
                 "cuda": "CUDA",
+                "hip": "HIP",
             }[str(platform_name).lower()]
         except KeyError:
             pass
@@ -61,7 +62,7 @@ def get_openmm_platform(
         platform = Platform.getPlatformByName(platform_name)
     # Set precision and properties
     name = platform.getName()
-    if name in ["CUDA", "OpenCL"]:
+    if name in ["CUDA", "OpenCL", "HIP"]:
         platform.setPropertyDefaultValue("Precision", "mixed")
         if gpu_device_index is not None:
             index_list = ",".join(str(i) for i in gpu_device_index)
@@ -70,7 +71,7 @@ def get_openmm_platform(
     if name == "CUDA":
         platform.setPropertyDefaultValue("DeterministicForces", "true")
 
-    if name != "CUDA":
+    if name not in ["CUDA", "HIP"]:
         wmsg = (
             f"Non-CUDA platform selected: {name}, this may significantly "
             "impact simulation performance"
